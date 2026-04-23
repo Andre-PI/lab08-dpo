@@ -22,7 +22,7 @@ OUTPUT_DIR = "./dpo-tinyllama-hhh"
 bnb_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_quant_type="nf4",
-    bnb_4bit_compute_dtype=torch.float16,
+    bnb_4bit_compute_dtype=torch.float32,
     bnb_4bit_use_double_quant=True,
 )
 
@@ -89,12 +89,11 @@ dpo_config = DPOConfig(
     gradient_accumulation_steps=4,
     learning_rate=5e-5,
     optim="paged_adamw_32bit",
-    fp16=True,
-    logging_steps=10,
+    bf16=True,
+    logging_steps=1,
     save_steps=50,
     save_total_limit=2,
     max_length=512,
-    max_prompt_length=256,
     remove_unused_columns=False,
 )
 

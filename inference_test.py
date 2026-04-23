@@ -4,12 +4,15 @@ Compara as probabilidades de geração entre resposta chosen e rejected
 para comprovar que o alinhamento suprimiu respostas prejudiciais.
 """
 
+import os
+from pathlib import Path
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import PeftModel
 
 BASE_MODEL = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
-TRAINED_MODEL_DIR = "./dpo-tinyllama-hhh"
+TRAINED_MODEL_DIR = os.getenv("TRAINED_MODEL_DIR", "./dpo-tinyllama-hhh")
 
 bnb_config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -19,7 +22,15 @@ bnb_config = BitsAndBytesConfig(
 )
 
 print("Carregando modelo alinhado...")
-tokenizer = AutoTokenizer.from_pretrained(TRAINED_MODEL_DIR)
+trained_model_path = Path(TRAINED_MODEL_DIR)
+if not trained_model_path.exists():
+    raise FileNotFoundError(
+        f"Modelo alinhado nao encontrado em '{TRAINED_MODEL_DIR}'. "
+        "Execute train_dpo.py primeiro no mesmo ambiente, monte o Drive com essa pasta, "
+        "ou defina TRAINED_MODEL_DIR apontando para o diretorio salvo."
+    )
+
+tokenizer = AutoTokenizer.from_pretrained(str(trained_model_path))
 tokenizer.pad_token = tokenizer.eos_token
 
 base = AutoModelForCausalLM.from_pretrained(
@@ -27,7 +38,7 @@ base = AutoModelForCausalLM.from_pretrained(
     quantization_config=bnb_config,
     device_map="auto",
 )
-model = PeftModel.from_pretrained(base, TRAINED_MODEL_DIR)
+model = PeftModel.from_pretrained(base, str(trained_model_path))
 model.eval()
 
 
