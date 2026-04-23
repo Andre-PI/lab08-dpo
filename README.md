@@ -88,4 +88,7 @@ O script de validação calcula a **log-probabilidade média** do modelo alinhad
 
 ## Nota de Integridade Acadêmica
 
-> Partes geradas/complementadas com IA, revisadas por **Andre Lucas**.
+## Partes geradas/complementadas com IA, revisadas por **Andre Lucas**.
+- Este Readme foi feito utilizando IA, mas foi revisado e corrigido por mim.
+- inference_test.py foi feito por mim.
+- train_dpo.py foi feito por IA, e eu apenas corrigi os problemas de compatibilidade com a versão atual do pytorch, além de alterar o modelo para o TinyLlama-W1.1B-Chat-v1.0, que é mais leve e compatível com o DPO.
